@@ -1,38 +1,42 @@
-
 from app.retrieval.search import DocumentRetriever
 
 
 def main():
+    print("=" * 70)
+    print("MEETING-AWARE RETRIEVAL TEST")
+    print("=" * 70)
+
     retriever = DocumentRetriever()
 
-    query = input("Enter your question: ")
+    question = input("\nAsk a question: ")
 
     results = retriever.search(
-        query=query,
-        limit=3,
+        query=question,
+        limit=10,
     )
 
     print()
-    print("=" * 60)
-    print("SEARCH RESULTS")
-    print("=" * 60)
+    print("=" * 70)
+    print("RETRIEVED RESULTS")
+    print("=" * 70)
 
     if not results:
-        print("No results found.")
+        print("\nNo results found.")
         return
 
     for index, result in enumerate(results, start=1):
         print()
-        print(f"Result {index}")
-        print("-" * 60)
+        print("-" * 70)
+        print(f"RESULT {index}")
+        print("-" * 70)
 
-        print("Score:", result["score"])
-        print("Source:", result["source"])
-        print("Page:", result["page_number"])
+        print(f"Score: {result['score']:.4f}")
+        print(f"Source: {result['source']}")
+        print(f"Page: {result['page_number']}")
+        print(f"Source Type: {result['source_type']}")
 
-        print()
-        print("Text:")
-        print(result["text"])
+        print("\nText:")
+        print(result["text"][:1500])
 
 
 if __name__ == "__main__":

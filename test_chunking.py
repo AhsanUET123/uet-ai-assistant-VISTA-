@@ -1,40 +1,58 @@
+from pathlib import Path
+
 from app.ingestion.pdf_parser import extract_pdf_text
 from app.ingestion.cleaner import clean_text
 from app.ingestion.chunker import chunk_text
 
 
-PDF_PATH = "uploaded_docs/recommendation_letter_ahsan.pdf"
+PDF_PATH = Path("uploaded_docs/SYN131_MeetingMinutes.pdf")
 
 
 def main():
-    pages = extract_pdf_text(PDF_PATH)
+    print("=" * 60)
+    print("CHUNKING TEST")
+    print("=" * 60)
 
-    all_chunks = []
+    pages = extract_pdf_text(str(PDF_PATH))
+
+    print()
+    print(f"PDF: {PDF_PATH.name}")
+    print(f"Pages: {len(pages)}")
+
+    total_chunks = 0
 
     for page in pages:
-        cleaned_text = clean_text(page["text"])
+        cleaned = clean_text(page["text"])
 
-        chunks = chunk_text(cleaned_text)
+        if not cleaned.strip():
+            continue
 
-        for chunk in chunks:
-            all_chunks.append(
-                {
-                    "text": chunk,
-                    "source": page["source"],
-                    "page_number": page["page_number"],
-                }
-            )
+        chunks = chunk_text(
+            cleaned,
+            chunk_size=400,
+            overlap=5,
+        )
 
-    print(f"Total chunks: {len(all_chunks)}")
-    print("=" * 80)
-
-    for index, chunk in enumerate(all_chunks, start=1):
-        print(f"\nCHUNK {index}")
-        print("-" * 80)
-        print(f"Source: {chunk['source']}")
-        print(f"Page: {chunk['page_number']}")
         print()
-        print(chunk["text"])
+        print(f"Page {page['page_number']}")
+        print(f"Chunks: {len(chunks)}")
+
+        for index, chunk in enumerate(chunks, start=1):
+            word_count = len(chunk.split())
+
+            print()
+            print(f"Chunk {index}")
+            print(f"Words: {word_count}")
+            print(chunk[:1000])
+            print("-" * 60)
+
+        total_chunks += len(chunks)
+
+    print()
+    print("=" * 60)
+    print("SUMMARY")
+    print("=" * 60)
+    print(f"Total chunks: {total_chunks}")
 
 
 if __name__ == "__main__":

@@ -1,3 +1,4 @@
+
 import re
 
 
@@ -9,7 +10,7 @@ def clean_text(text: str) -> str:
     - Normalizing line endings
     - Fixing common PDF extraction artifacts
     - Separating accidentally joined words
-    - Removing excessive spaces
+    - Normalizing spaces
     - Removing excessive blank lines
     """
 
@@ -19,7 +20,7 @@ def clean_text(text: str) -> str:
     # Normalize line endings
     text = text.replace("\r\n", "\n").replace("\r", "\n")
 
-    # Fix common PDF extraction artifacts
+    # Fix known PDF extraction artifacts
     replacements = {
         "beingrecommended": "being recommended",
         "associatedwith": "associated with",
@@ -52,16 +53,15 @@ def clean_text(text: str) -> str:
     for old, new in replacements.items():
         text = text.replace(old, new)
 
-    # Fix lowercase-to-uppercase words accidentally joined together.
-    # Example: "anEmbedded" -> "an Embedded"
+    # Separate lowercase and uppercase words accidentally joined together
     text = re.sub(r"([a-z])([A-Z])", r"\1 \2", text)
 
-    # Normalize spaces
-    text = re.sub(r"[ \t]+", " ", text)
+    # Clean each line while retaining blank lines between paragraphs
+    lines = []
 
-    # Clean individual lines
-    lines = [line.strip() for line in text.split("\n")]
-    lines = [line for line in lines if line]
+    for line in text.split("\n"):
+        line = re.sub(r"[ \t]+", " ", line).strip()
+        lines.append(line)
 
     text = "\n".join(lines)
 

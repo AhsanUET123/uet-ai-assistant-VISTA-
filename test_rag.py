@@ -2,7 +2,7 @@ from app.generation.rag import RAGPipeline
 
 
 def main():
-    rag = RAGPipeline(retrieval_limit=3)
+    rag = RAGPipeline(retrieval_limit=20)
 
     question = input("Ask a question about the document: ")
 
